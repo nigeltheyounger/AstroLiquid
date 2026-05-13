@@ -5,6 +5,7 @@ import { Icon } from '../../components/ui/Icon'
 import { Toggle } from '../../components/ui/Toggle'
 import { useVendor } from '../../context/VendorContext'
 import { bottleSizes, upsertBottlePrices } from '../../lib/db'
+import { isDemoSession, saveDemoPrices } from '../../lib/demo'
 
 export default function Prices() {
   const { vendor, prices, setPrices } = useVendor()
@@ -23,6 +24,12 @@ export default function Prices() {
 
   async function save() {
     setBusy(true)
+    if (isDemoSession()) {
+      setPrices(saveDemoPrices(draft))
+      toast.success('Prices saved')
+      setBusy(false)
+      return
+    }
     await upsertBottlePrices(vendor.id, draft)
     setPrices(draft.map(item => ({ ...item, updated_at: new Date().toISOString() })))
     toast.success('Prices saved')

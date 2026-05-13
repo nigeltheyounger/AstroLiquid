@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { getBottlePrices, getMyVendorProfile, getOrdersByVendor, removeChannel, subscribeToVendorOrders, updateOrderStatus } from '../lib/db'
+import { demoVendor, getDemoOrders, getDemoPrices, isDemoSession, saveDemoOrders } from '../lib/demo'
 
 const VendorContext = createContext(null)
 
@@ -13,11 +14,18 @@ export function VendorProvider({ children }) {
   const [loading, setLoading] = useState(true)
 
   async function refreshOrders(vendorId = vendor?.id) {
+    if (isDemoSession()) return
     if (!vendorId) return
     setOrders(await getOrdersByVendor(vendorId))
   }
 
   async function updateStatus(orderId, status) {
+    if (isDemoSession()) {
+      setOrders(prev => saveDemoOrders(prev.map(order => order.id === orderId ? { ...order, status, updated_at: new Date().toISOString() } : order)))
+      if (status === 'confirmed') toast.success('Order confirmed')
+      if (status === 'delivered') toast.success('Order delivered')
+      return
+    }
     await updateOrderStatus(orderId, status)
     setOrders(prev => prev.map(order => order.id === orderId ? { ...order, status } : order))
     if (status === 'confirmed') toast.success('Order confirmed')
@@ -27,7 +35,19 @@ export function VendorProvider({ children }) {
   useEffect(() => {
     let channel
     let mounted = true
+    const syncDemoOrders = event => {
+      if (!isDemoSession()) return
+      setOrders(event.detail || getDemoOrders())
+    }
     async function load() {
+      if (isDemoSession()) {
+        setVendor(demoVendor)
+        setPrices(getDemoPrices())
+        setOrders(getDemoOrders())
+        setLoading(false)
+        window.addEventListener('aquafill-demo-orders', syncDemoOrders)
+        return
+      }
       const myVendor = await getMyVendorProfile()
       if (!mounted) return
       setVendor(myVendor)
@@ -51,6 +71,7 @@ export function VendorProvider({ children }) {
     load()
     return () => {
       mounted = false
+      window.removeEventListener('aquafill-demo-orders', syncDemoOrders)
       removeChannel(channel)
     }
   }, [])

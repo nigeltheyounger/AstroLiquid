@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { signOutDemo } from './demo'
 
 const emailFromPhone = (phone) => `${phone.replace(/\D/g, '')}@aquafill.local`
 
@@ -33,6 +34,7 @@ export async function verifyEmailOtp(phone, token) {
 }
 
 export async function signOut() {
+  signOutDemo()
   await supabase.auth.signOut()
 }
 

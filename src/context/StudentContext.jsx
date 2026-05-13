@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { getActiveVendor, getBottlePrices, getMyStudentProfile, getOrdersByStudent, placeOrder as insertOrder, removeChannel, subscribeToStudentOrders } from '../lib/db'
+import { demoStudent, demoVendor, getDemoOrders, getDemoPrices, isDemoSession, saveDemoOrders } from '../lib/demo'
 
 const StudentContext = createContext(null)
 
@@ -12,6 +13,20 @@ export function StudentProvider({ children }) {
   const [loading, setLoading] = useState(true)
 
   async function placeOrder(order) {
+    if (isDemoSession()) {
+      const saved = {
+        ...order,
+        id: `demo-order-${Date.now()}`,
+        status: 'pending',
+        total_ksh: Number(order.price_ksh) * Number(order.quantity),
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        vendors: demoVendor,
+      }
+      setOrders(prev => saveDemoOrders([saved, ...prev]))
+      toast.success('Order placed')
+      return saved
+    }
     const temp = { ...order, id: `temp-${Date.now()}`, status: 'pending', created_at: new Date().toISOString(), vendors: vendor }
     setOrders(prev => [temp, ...prev])
     try {
@@ -28,7 +43,20 @@ export function StudentProvider({ children }) {
   useEffect(() => {
     let channel
     let mounted = true
+    const syncDemoOrders = event => {
+      if (!isDemoSession()) return
+      setOrders(event.detail || getDemoOrders())
+    }
     async function load() {
+      if (isDemoSession()) {
+        setStudent(demoStudent)
+        setVendor(demoVendor)
+        setPrices(getDemoPrices())
+        setOrders(getDemoOrders())
+        setLoading(false)
+        window.addEventListener('aquafill-demo-orders', syncDemoOrders)
+        return
+      }
       const myStudent = await getMyStudentProfile()
       if (!mounted) return
       setStudent(myStudent)
@@ -54,6 +82,7 @@ export function StudentProvider({ children }) {
     load()
     return () => {
       mounted = false
+      window.removeEventListener('aquafill-demo-orders', syncDemoOrders)
       removeChannel(channel)
     }
   }, [])

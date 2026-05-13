@@ -11,7 +11,7 @@ import { with254 } from '../utils/format'
 export default function Auth() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const { session, role, loading } = useAuth()
+  const { session, role, loading, demoSignIn } = useAuth()
   const [step, setStep] = useState('enter_phone')
   const [phone, setPhone] = useState('')
   const [otp, setOtp] = useState('')
@@ -64,13 +64,33 @@ export default function Auth() {
     }
   }
 
+  function startDemo(nextRole) {
+    demoSignIn(nextRole)
+    navigate(nextRole === 'vendor' ? '/vendor' : '/student', { replace: true })
+  }
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-ink-50 px-5 py-12">
-      <section className="w-full max-w-[400px] rounded-xl bg-white p-8 shadow-card">
-        <div className="mb-8 text-center">
-          <Icon name="water_drop" size={32} className="text-tide-400" />
-          <h1 className="mt-3 font-display text-[22px] font-semibold text-ink-950">Sign in</h1>
+    <main className="flex min-h-screen items-center justify-center bg-[#eaf6fb] px-5 py-12">
+      <section className="w-full max-w-[420px] overflow-hidden rounded-xl bg-white shadow-raise">
+        <div className="bg-ink-950 p-8 text-white">
+          <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-tide-400"><Icon name="water_drop" size={30} /></span>
+          <h1 className="mt-5 font-display text-[30px] font-semibold leading-tight">Get into AquaFill</h1>
+          <p className="mt-2 font-body text-sm text-tide-100">Use demo mode for the presentation, or sign in with OTP when SMS is ready.</p>
         </div>
+
+        <div className="p-8">
+        <div className="mb-6 grid grid-cols-2 gap-3">
+          <button type="button" onClick={() => startDemo('vendor')} className="rounded-lg border border-ink-100 bg-white p-4 text-left shadow-card transition-colors duration-150 hover:border-tide-400">
+            <Icon name="storefront" size={22} className="text-tide-500" />
+            <span className="mt-2 block font-display text-[15px] font-medium text-ink-950">Demo vendor</span>
+          </button>
+          <button type="button" onClick={() => startDemo('student')} className="rounded-lg border border-ink-100 bg-white p-4 text-left shadow-card transition-colors duration-150 hover:border-tide-400">
+            <Icon name="school" size={22} className="text-tide-500" />
+            <span className="mt-2 block font-display text-[15px] font-medium text-ink-950">Demo student</span>
+          </button>
+        </div>
+
+        <div className="mb-6 h-px bg-ink-100" />
 
         {step === 'enter_phone' ? (
           <form onSubmit={e => { e.preventDefault(); handleSend() }}>
@@ -111,6 +131,7 @@ export default function Auth() {
             {params.get('role') ? <button className="mt-4 font-body text-sm text-tide-500" onClick={() => navigate(`/onboard/${params.get('role')}`)}>Continue as {params.get('role')}</button> : null}
           </div>
         ) : null}
+        </div>
       </section>
     </main>
   )

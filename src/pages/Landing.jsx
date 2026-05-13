@@ -27,19 +27,26 @@ export default function Landing() {
   if (session && role) return <Navigate to={role === 'vendor' ? '/vendor' : '/student'} replace />
 
   return (
-    <main className="min-h-screen bg-white px-6 py-12">
+    <main className="min-h-screen bg-[#eaf6fb] px-6 py-12">
       <section className="relative mx-auto max-w-[480px]">
-        <Icon name="water_drop" size={120} className="absolute -right-2 top-8 text-tide-200 opacity-40" />
-        <div className="relative">
-          <h1 className="font-display text-[28px] font-semibold text-ink-950">AquaFill</h1>
-          <p className="mt-2 font-body text-base text-ink-300">Water refills for student residences, ordered in a few taps.</p>
+        <div className="overflow-hidden rounded-xl bg-ink-950 text-white shadow-raise">
+          <div className="bg-tide-500 px-5 py-3">
+            <p className="font-body text-[11px] font-medium uppercase tracking-[0.08em]">Student residence water</p>
+          </div>
+          <div className="relative p-6">
+            <Icon name="water_drop" size={120} className="absolute -right-3 top-4 text-white opacity-10" />
+            <div className="relative">
+              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-white text-tide-500"><Icon name="water_drop" size={30} /></div>
+              <h1 className="mt-5 font-display text-[34px] font-semibold leading-tight">AquaFill</h1>
+              <p className="mt-2 max-w-[320px] font-body text-base text-tide-100">Order refills, track delivery, and know exactly what is due.</p>
+            </div>
+          </div>
         </div>
-        <div className="my-8 h-px bg-ink-100" />
-        <div className="space-y-3">
+        <div className="mt-5 space-y-3">
           <PortalCard icon="storefront" title="Vendor portal" subtitle="Manage prices and incoming orders" to="/auth?role=vendor" />
           <PortalCard icon="school" title="Student portal" subtitle="Order water to your room" to="/auth?role=student" />
         </div>
-        <footer className="mt-8 font-body text-xs text-ink-300">{counts.orderCount} live orders · {counts.vendorCount} active vendors</footer>
+        <footer className="mt-5 rounded-lg bg-white px-4 py-3 font-body text-xs text-ink-300 shadow-card">{counts.orderCount} live orders · {counts.vendorCount} active vendors</footer>
       </section>
     </main>
   )
